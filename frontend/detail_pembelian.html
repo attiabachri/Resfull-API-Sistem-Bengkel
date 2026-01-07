@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Detail Pembelian Produk</title>
+<style>
+    body { font-family: Arial; margin: 0; padding: 20px; background:#F4F7FF; }
+    h2 { margin-bottom: 10px; }
+    table { width:100%; border-collapse: collapse; background:white; }
+    th, td { border:1px solid #ccc; padding:10px; text-align:left; }
+    th { background:#1F2A44; color:white; }
+    .box {
+        background:white; padding:15px; border-radius:8px;
+        box-shadow:0 2px 5px rgba(0,0,0,.1); margin-bottom:20px;
+    }
+</style>
+</head>
+
+<body onload="loadDetailPembelian()">
+
+<h2>Detail Pembelian Produk</h2>
+
+<div class="box">
+<table>
+    <thead>
+        <tr>
+            <th>ID Pembelian</th>
+            <th>Nama Produk</th>
+            <th>Jumlah</th>
+            <th>Harga Beli</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody id="detailTable"></tbody>
+</table>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+const API_DETAIL = "http://localhost:5000/detailpembelian";
+
+if (!token) window.location.href = "login.html";
+
+// Mekanik & Owner tidak boleh lihat pembelian
+if (role === "Mekanik" || role === "Owner") {
+    alert("Anda tidak memiliki akses ke halaman ini!");
+    window.location.href = "dashboard.html";
+}
+
+async function loadDetailPembelian() {
+    const res = await fetch(API_DETAIL + "/", {
+        headers: { "Authorization": "Bearer " + token }
+    });
+
+    const data = await res.json();
+    let html = "";
+
+    data.forEach(d => {
+        const subtotal = d.jumlah * d.harga_beli;
+        html += `
+            <tr>
+                <td>${d.id_pembelian}</td>
+                <td>${d.nama_produk}</td>
+                <td>${d.jumlah}</td>
+                <td>Rp ${d.harga_beli.toLocaleString()}</td>
+                <td>Rp ${subtotal.toLocaleString()}</td>
+            </tr>`;
+    });
+
+    document.getElementById("detailTable").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

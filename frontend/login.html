@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Login - Sistem Bengkel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0b1220;
+    --surface: rgba(255,255,255,.06);
+    --stroke: rgba(255,255,255,.10);
+    --text: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.68);
+    --brand: #6D5EF6;
+    --danger: #EF4444;
+    --radius: 18px;
+    --shadow: 0 18px 60px rgba(0,0,0,.55);
+  }
+
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; }
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 700px at 20% 10%, rgba(109,94,246,.35), transparent 60%),
+      radial-gradient(900px 600px at 90% 20%, rgba(34,197,94,.18), transparent 55%),
+      var(--bg);
+    display:grid;
+    place-items:center;
+    padding: 18px;
+  }
+
+  .wrap{
+    width: min(420px, 100%);
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    overflow:hidden;
+  }
+
+  .head{
+    padding: 18px 18px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+    display:flex;
+    gap: 12px;
+    align-items:center;
+  }
+  .logo{
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display:grid; place-items:center;
+    background: linear-gradient(135deg, var(--brand), #3B82F6);
+    font-weight: 900;
+  }
+  .head h1{
+    margin:0;
+    font-size: 16px;
+    letter-spacing:.2px;
+  }
+  .head p{
+    margin:4px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  .body{ padding: 14px 18px 18px; display:grid; gap: 12px; }
+
+  label{ font-size: 12.5px; color: var(--muted); }
+  .field{ display:grid; gap: 6px; }
+
+  input{
+    width:100%;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    outline:none;
+    font-size: 13px;
+  }
+  input:focus{
+    border-color: rgba(109,94,246,.45);
+    box-shadow: 0 0 0 4px rgba(109,94,246,.15);
+  }
+
+  .btn{
+    appearance:none;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 14px;
+    cursor:pointer;
+    font-weight: 750;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+  .btn-primary{
+    background: rgba(109,94,246,.22);
+    border-color: rgba(109,94,246,.35);
+  }
+
+  .row{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .link{
+    color: rgba(255,255,255,.85);
+    text-decoration:none;
+    font-weight: 650;
+  }
+  .link:hover{ text-decoration: underline; }
+
+  .msg{
+    min-height: 18px;
+    color: rgba(255,255,255,.9);
+    font-size: 12.5px;
+  }
+  .msg.err{ color: #fecaca; }
+  .msg.ok{ color: #bbf7d0; }
+
+  .footer{
+    padding: 0 18px 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="logo">B</div>
+      <div>
+        <h1>Login Sistem Bengkel</h1>
+        <p>Masukkan username dan password.</p>
+      </div>
+    </div>
+
+    <div class="body">
+      <form id="form" onsubmit="event.preventDefault(); login();">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Username" autocomplete="username" />
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+
+        <div class="msg err" id="msg" aria-live="polite"></div>
+
+        <button class="btn btn-primary" id="btnLogin" type="submit">Masuk</button>
+
+        <div class="row" style="margin-top:12px;">
+          <div style="color:rgba(255,255,255,.7);font-size:12.5px;">
+            Belum punya akun?
+            <a class="link" href="register.html">Daftar</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer">
+      Pastikan server API aktif di <span style="color:rgba(255,255,255,.85)">localhost:5000</span>.
+    </div>
+  </div>
+
+<script>
+async function login() {
+  const msgEl = document.getElementById("msg");
+  const btn = document.getElementById("btnLogin");
+  msgEl.className = "msg err";
+  msgEl.textContent = "";
+
+  const username = (document.getElementById("username").value || "").trim();
+  const password = (document.getElementById("password").value || "").trim();
+
+  if (!username || !password) {
+    msgEl.textContent = "Username dan password wajib.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Memproses...";
+
+  try {
+    // Pola fetch JSON + cek response.ok [web:143]
+    const res = await fetch("http://localhost:5000/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      msgEl.textContent = data.error || "Login gagal.";
+      btn.disabled = false;
+      btn.textContent = "Masuk";
+      return;
+    }
+
+    // Simpan token & role
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("role", data.role);
+    localStorage.setItem("username", username);
+
+    msgEl.className = "msg ok";
+    msgEl.textContent = "Login berhasil. Mengarahkan ke dashboard...";
+
+    // Redirect dengan assign agar bisa back [web:40]
+    window.location.assign("dashboard.html"); // [web:40]
+
+  } catch (e) {
+    msgEl.textContent = "Tidak dapat terkoneksi ke server.";
+    btn.disabled = false;
+    btn.textContent = "Masuk";
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Servis - Sistem Bengkel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0b1220;
+    --surface: rgba(255,255,255,.06);
+    --stroke: rgba(255,255,255,.10);
+    --text: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.68);
+
+    --brand: #6D5EF6;
+    --ok: #22C55E;
+    --danger: #EF4444;
+
+    --sidebar-w: 270px;
+    --radius: 16px;
+    --shadow: 0 12px 30px rgba(0,0,0,.35);
+  }
+
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; }
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 700px at 20% 10%, rgba(109,94,246,.35), transparent 60%),
+      radial-gradient(900px 600px at 90% 20%, rgba(34,197,94,.25), transparent 55%),
+      var(--bg);
+    overflow-x:hidden;
+  }
+
+  .app{
+    display:grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  aside.sidebar{
+    position: sticky;
+    top:0;
+    height:100vh;
+    padding: 18px 14px;
+    border-right: 1px solid var(--stroke);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+    backdrop-filter: blur(14px);
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    margin-bottom: 14px;
+  }
+  .logo{
+    width: 38px; height: 38px;
+    display:grid; place-items:center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), #3B82F6);
+    font-weight: 800;
+  }
+  .brand h2{ margin:0; font-size: 14px; line-height: 1.1; letter-spacing: .3px; }
+  .brand small{ display:block; margin-top:2px; color: var(--muted); font-weight: 500; }
+
+  nav[aria-label="Menu utama"]{ margin-top: 8px; }
+  .menu{ display:flex; flex-direction:column; gap:6px; padding: 8px 4px; }
+  .menu-item{
+    display:flex; align-items:center; gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    cursor:pointer;
+    border: 1px solid transparent;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    user-select:none;
+  }
+  .menu-item:hover{ background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.10); transform: translateY(-1px); }
+  .menu-item.active{
+    background: linear-gradient(135deg, rgba(109,94,246,.24), rgba(59,130,246,.16));
+    border-color: rgba(109,94,246,.35);
+  }
+  .menu-icon{
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    display:grid; place-items:center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.08);
+    flex: 0 0 32px;
+  }
+  .menu-text{ font-weight: 600; font-size: 13.5px; letter-spacing: .2px; }
+
+  /* Content */
+  main.content{
+    padding: 18px;
+    min-width: 0;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .title{ display:flex; flex-direction:column; gap:2px; }
+  .title h1{ margin:0; font-size: 16px; letter-spacing:.2px; }
+  .title .sub{ color: var(--muted); font-size: 12.5px; }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap: wrap;
+    justify-content:flex-end;
+  }
+
+  .pill{
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 12px;
+    font-weight: 650;
+    color: rgba(255,255,255,.92);
+  }
+
+  .btn{
+    appearance:none;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor:pointer;
+    font-weight: 650;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+  .btn-success{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.18); }
+  .btn-danger{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.16); }
+
+  .input{
+    display:flex; align-items:center; gap:8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.10);
+    min-width: 280px;
+  }
+  .input input{
+    width:100%;
+    border:none;
+    outline:none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .input input::placeholder{ color: rgba(255,255,255,.55); }
+
+  .page{ margin-top: 14px; display:grid; gap: 14px; }
+  .card{
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  .meta{ color: var(--muted); font-size: 12.5px; }
+
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+  }
+  table{
+    width:100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 1350px;
+  }
+  thead th{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: rgba(15, 23, 42, .85);
+    backdrop-filter: blur(10px);
+    color: rgba(255,255,255,.9);
+    text-align:left;
+    font-size: 12px;
+    letter-spacing:.35px;
+    text-transform: uppercase;
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  tbody td{
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    font-size: 13px;
+    color: rgba(255,255,255,.88);
+    vertical-align: top;
+  }
+  tbody tr:hover td{ background: rgba(255,255,255,.04); }
+  .td-muted{ color: rgba(255,255,255,.65); }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    white-space: nowrap;
+  }
+  .badge.ok{ border-color: rgba(34,197,94,.25); background: rgba(34,197,94,.14); }
+  .badge.warn{ border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.14); }
+  .badge.neutral{ border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.06); }
+
+  .row-actions{ display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+  .btn-sm{ padding: 8px 10px; border-radius: 10px; font-size: 12.5px; }
+
+  /* Form controls */
+  select, input, textarea{
+    width:100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    outline:none;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  textarea{ min-height: 88px; resize: vertical; }
+  select:focus, input:focus, textarea:focus{
+    border-color: rgba(109,94,246,.45);
+    box-shadow: 0 0 0 4px rgba(109,94,246,.15);
+  }
+
+  /* Dialog */
+  dialog{
+    width: min(720px, calc(100% - 28px));
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 18px;
+    padding: 0;
+    background: rgba(15, 23, 42, .92);
+    color: var(--text);
+    box-shadow: 0 28px 70px rgba(0,0,0,.55);
+  }
+  dialog::backdrop{ background: rgba(0,0,0,.55); backdrop-filter: blur(2px); }
+  .dialog-head{
+    padding: 14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  .dialog-head h3{ margin:0; font-size: 15px; }
+  .xbtn{
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+
+  form{ padding: 14px 16px 16px; }
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field{ display:flex; flex-direction:column; gap: 6px; }
+  label{ font-size: 12.5px; color: var(--muted); }
+  .dialog-actions{ margin-top: 12px; display:flex; gap: 10px; }
+  .dialog-actions .btn{ width: 100%; }
+
+  @media (max-width: 920px){
+    :root{ --sidebar-w: 88px; }
+    .brand h2, .brand small, .menu-text{ display:none; }
+    .brand{ justify-content:center; }
+  }
+  @media (max-width: 720px){
+    .actions{ width: 100%; justify-content: stretch; }
+    .input{ flex: 1; min-width: 0; }
+    .grid{ grid-template-columns: 1fr; }
+    main.content{ padding: 14px; }
+  }
+</style>
+</head>
+
+<body onload="initPage()">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div>
+        <h2>Bengkel App</h2>
+        <small>Manajemen bengkel</small>
+      </div>
+    </div>
+
+    <nav aria-label="Menu utama">
+      <div id="menu" class="menu"></div>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <div class="title">
+        <h1>Manajemen Servis</h1>
+        <div class="sub">Kelola servis kendaraan, mekanik, biaya, dan status.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="backToDashboard()">← Dashboard</button>
+        <div class="input" title="Cari no polisi / pelanggan / mekanik / status">
+          <span style="opacity:.8">🔎</span>
+          <input id="q" placeholder="Cari servis..." oninput="renderFiltered()" />
+        </div>
+        <span class="pill" id="countPill">0 item</span>
+        <button class="btn btn-success" id="btnAdd" onclick="openAddModal()">+ Tambah</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <section class="page">
+      <div class="card">
+        <div class="card-head">
+          <div class="meta">Daftar servis.</div>
+          <div class="meta" id="roleInfo">Role: -</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:80px">ID</th>
+                <th style="width:140px">No Polisi</th>
+                <th style="width:220px">Pelanggan</th>
+                <th style="width:200px">Mekanik</th>
+                <th>Keluhan</th>
+                <th>Tindakan</th>
+                <th style="width:150px">Biaya</th>
+                <th style="width:190px">Status</th>
+                <th style="width:160px">Tanggal</th>
+                <th style="width:190px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="servisTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Dialog Modal -->
+<dialog id="modal" aria-modal="true">
+  <div class="dialog-head">
+    <h3 id="modalTitle">Tambah Servis</h3>
+    <button class="xbtn" onclick="closeModal()" aria-label="Tutup">✕</button>
+  </div>
+
+  <form method="dialog" onsubmit="event.preventDefault(); saveServis();">
+    <input type="hidden" id="id_servis" />
+
+    <div class="grid">
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="id_kendaraan">Pilih Kendaraan</label>
+        <select id="id_kendaraan" required>
+          <option value="" disabled selected>Loading...</option>
+        </select>
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="id_karyawan">Pilih Mekanik</label>
+        <select id="id_karyawan" required>
+          <option value="" disabled selected>Loading...</option>
+        </select>
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="keluhan">Keluhan</label>
+        <textarea id="keluhan" placeholder="Contoh: Mesin brebet, bunyi di roda..." ></textarea>
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="tindakan">Tindakan</label>
+        <textarea id="tindakan" placeholder="Contoh: Tune up, ganti kampas rem..." ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="biaya">Biaya</label>
+        <input id="biaya" type="number" min="0" />
+      </div>
+
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="Proses">Proses</option>
+          <option value="Selesai">Selesai</option>
+          <option value="Menunggu Sparepart">Menunggu Sparepart</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-success" type="submit">Simpan</button>
+      <button class="btn" type="button" onclick="closeModal()">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ===== Config ===== */
+const API = "http://localhost:5000/servis";
+const API_KENDARAAN = "http://localhost:5000/kendaraan";
+const API_KARYAWAN = "http://localhost:5000/karyawan";
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+if (!token) window.location.href = "login.html";
+
+/* ===== Nav ===== */
+function backToDashboard(){
+  window.location.assign("dashboard.html"); // user bisa back via browser [web:40]
+}
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+function go(page){ window.location.href = page; }
+
+function iconFor(label){
+  const map = {
+    "Produk":"📦","Pelanggan":"👤","Kendaraan":"🚗","Karyawan":"🧑‍💼",
+    "Servis":"🛠️","Pembelian":"🧾","Transaksi":"💳","Laporan":"📊"
+  };
+  return map[label] || "•";
+}
+function loadSidebar(){
+  const menu = document.getElementById("menu");
+  const MENU = {
+    Admin: [
+      ["Produk","produk.html"],
+      ["Pelanggan","pelanggan.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Karyawan","karyawan.html"],
+      ["Servis","servis.html"],
+      ["Pembelian","pembelian.html"],
+      ["Transaksi","transaksi.html"],
+      ["Laporan","laporan.html"]
+    ],
+    Kasir: [
+      ["Produk","produk.html"],
+      ["Pelanggan","pelanggan.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Servis","servis.html"],
+      ["Pembelian","pembelian.html"],
+      ["Transaksi","transaksi.html"]
+    ],
+    Mekanik: [
+      ["Servis","servis.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Pelanggan","pelanggan.html"]
+    ],
+    Owner: [
+      ["Laporan","laporan.html"],
+      ["Transaksi","transaksi.html"],
+      ["Produk","produk.html"]
+    ]
+  };
+
+  const current = (location.pathname.split("/").pop() || "").toLowerCase();
+  menu.innerHTML = (MENU[role] || []).map(([label, href]) => {
+    const active = href.toLowerCase() === current ? "active" : "";
+    return `
+      <div class="menu-item ${active}" onclick="go('${href}')" role="link" tabindex="0"
+          onkeydown="if(event.key==='Enter'){go('${href}')}" aria-current="${active ? "page" : "false"}">
+        <div class="menu-icon">${iconFor(label)}</div>
+        <div class="menu-text">${label}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ===== Role rules ===== */
+function canAdd(){
+  // sesuai requirement kamu: Mekanik & Kasir boleh tambah, Owner tidak
+  return role !== "Owner";
+}
+function canEdit(){
+  return role === "Admin" || role === "Kasir" || role === "Mekanik";
+}
+function canDelete(){
+  return role === "Admin";
+}
+
+/* ===== Utils ===== */
+function fmtRupiah(n){
+  const num = Number(n || 0);
+  return "Rp " + num.toLocaleString("id-ID");
+}
+function badgeStatus(status){
+  const s = (status || "-").toLowerCase();
+  if (s.includes("selesai")) return `<span class="badge ok">✅ ${status}</span>`;
+  if (s.includes("menunggu")) return `<span class="badge warn">⏳ ${status}</span>`;
+  return `<span class="badge neutral">🛠️ ${status || "-"}</span>`;
+}
+
+/* ===== Data ===== */
+let SERVIS_CACHE = [];
+let KENDARAAN_MAP = new Map(); // id_kendaraan -> label
+let MEKANIK_MAP = new Map();   // id_karyawan -> nama
+
+async function loadServis(){
+  const res = await fetch(API + "/", { headers: { "Authorization": "Bearer " + token } });
+  const data = await res.json();
+  SERVIS_CACHE = Array.isArray(data) ? data : [];
+  document.getElementById("countPill").innerText = `${SERVIS_CACHE.length} item`;
+  renderFiltered();
+}
+
+function renderFiltered(){
+  const q = (document.getElementById("q").value || "").toLowerCase().trim();
+  const filtered = !q ? SERVIS_CACHE : SERVIS_CACHE.filter(s => {
+    const hay = `${s.no_polisi||""} ${s.nama_pelanggan||""} ${s.nama_mekanik||""} ${s.status||""} ${s.keluhan||""} ${s.tindakan||""}`.toLowerCase();
+    return hay.includes(q);
+  });
+  renderTable(filtered);
+}
+
+function renderTable(rows){
+  let html = "";
+  rows.forEach(s => {
+    html += `
+      <tr>
+        <td class="td-muted">${s.id_servis}</td>
+        <td><span class="badge">🚘 ${s.no_polisi || "-"}</span></td>
+        <td>${s.nama_pelanggan || "-"}</td>
+        <td>${s.nama_mekanik || "-"}</td>
+        <td>${s.keluhan || "-"}</td>
+        <td>${s.tindakan || "-"}</td>
+        <td>${fmtRupiah(s.biaya)}</td>
+        <td>${badgeStatus(s.status)}</td>
+        <td>${s.tanggal_servis || "-"}</td>
+        <td>
+          ${
+            canEdit()
+              ? `<div class="row-actions">
+                   <button class="btn btn-sm" onclick='editServis(${JSON.stringify(s)})'>Edit</button>
+                   ${canDelete() ? `<button class="btn btn-danger btn-sm" onclick='deleteServis(${s.id_servis})'>Hapus</button>` : ``}
+                 </div>`
+              : `<span class="td-muted">-</span>`
+          }
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("servisTable").innerHTML = html || `
+    <tr><td colspan="10" class="td-muted" style="padding:16px;">Tidak ada data.</td></tr>
+  `;
+}
+
+/* ===== Dropdown data ===== */
+async function loadKendaraan(){
+  const res = await fetch(API_KENDARAAN + "/", { headers: { "Authorization": "Bearer " + token } });
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : [];
+
+  // label: NoPolisi — Nama Pelanggan
+  KENDARAAN_MAP = new Map(rows.map(k => [Number(k.id_kendaraan), `${k.no_polisi} — ${k.nama_pelanggan || "-"}`]));
+
+  let options = `<option value="" disabled selected>Pilih kendaraan...</option>`;
+  rows.forEach(k => {
+    const label = `${k.no_polisi} — ${k.nama_pelanggan || "-"}`;
+    options += `<option value="${k.id_kendaraan}">${label}</option>`;
+  });
+
+  document.getElementById("id_kendaraan").innerHTML =
+    rows.length ? options : `<option value="">(Belum ada kendaraan)</option>`;
+}
+
+async function loadMekanik(){
+  const res = await fetch(API_KARYAWAN + "/", { headers: { "Authorization": "Bearer " + token } });
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : [];
+
+  const mekanik = rows.filter(k => k.role === "Mekanik");
+  MEKANIK_MAP = new Map(mekanik.map(m => [Number(m.id_karyawan), m.nama]));
+
+  let options = `<option value="" disabled selected>Pilih mekanik...</option>`;
+  mekanik.forEach(m => options += `<option value="${m.id_karyawan}">${m.nama}</option>`);
+
+  document.getElementById("id_karyawan").innerHTML =
+    mekanik.length ? options : `<option value="">(Belum ada mekanik)</option>`;
+}
+
+/* ===== Modal ===== */
+function openAddModal(){
+  if (!canAdd()) return;
+
+  document.getElementById("modalTitle").innerText = "Tambah Servis";
+  document.getElementById("id_servis").value = "";
+  document.getElementById("keluhan").value = "";
+  document.getElementById("tindakan").value = "";
+  document.getElementById("biaya").value = "";
+  document.getElementById("status").value = "Proses";
+
+  const dlg = document.getElementById("modal");
+  dlg.showModal(); // [web:72]
+  setTimeout(() => document.getElementById("id_kendaraan").focus(), 0);
+}
+
+function closeModal(){
+  const dlg = document.getElementById("modal");
+  if (dlg.open) dlg.close(); // [web:49]
+}
+
+function editServis(s){
+  if (!canEdit()) return;
+
+  document.getElementById("modalTitle").innerText = "Edit Servis";
+  document.getElementById("id_servis").value = s.id_servis;
+  document.getElementById("id_kendaraan").value = s.id_kendaraan;
+  document.getElementById("id_karyawan").value = s.id_karyawan;
+  document.getElementById("keluhan").value = s.keluhan || "";
+  document.getElementById("tindakan").value = s.tindakan || "";
+  document.getElementById("biaya").value = s.biaya ?? "";
+  document.getElementById("status").value = s.status || "Proses";
+
+  const dlg = document.getElementById("modal");
+  dlg.showModal(); // [web:72]
+  setTimeout(() => document.getElementById("keluhan").focus(), 0);
+}
+
+/* ===== Save / Delete ===== */
+async function saveServis(){
+  const id = document.getElementById("id_servis").value;
+
+  const body = {
+    id_kendaraan: Number(document.getElementById("id_kendaraan").value),
+    id_karyawan: Number(document.getElementById("id_karyawan").value),
+    keluhan: document.getElementById("keluhan").value,
+    tindakan: document.getElementById("tindakan").value,
+    biaya: Number(document.getElementById("biaya").value || 0),
+    status: document.getElementById("status").value
+  };
+
+  let method = "POST";
+  if (id) {
+    body.id_servis = Number(id);
+    method = "PUT";
+  }
+
+  await fetch(API + "/", {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(body)
+  });
+
+  closeModal();
+  await loadServis();
+}
+
+async function deleteServis(id){
+  if (!canDelete()) return;
+  if (!confirm("Hapus servis ini?")) return;
+
+  await fetch(API + "/", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({ id_servis: id })
+  });
+
+  await loadServis();
+}
+
+/* ===== init ===== */
+async function initPage(){
+  loadSidebar();
+  document.getElementById("roleInfo").innerText = `Role: ${role || "-"}`;
+
+  if (!canAdd()) document.getElementById("btnAdd").style.display = "none";
+
+  // preload dropdown dulu, baru data servis
+  await loadKendaraan();
+  await loadMekanik();
+  await loadServis();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Laporan - Sistem Bengkel</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0b1220;
+    --surface: rgba(255,255,255,.06);
+    --stroke: rgba(255,255,255,.10);
+    --text: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.68);
+
+    --brand: #6D5EF6;
+    --ok: #22C55E;
+    --danger: #EF4444;
+    --warn: #F59E0B;
+
+    --sidebar-w: 270px;
+    --radius: 16px;
+    --shadow: 0 12px 30px rgba(0,0,0,.35);
+  }
+
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; }
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 700px at 20% 10%, rgba(109,94,246,.35), transparent 60%),
+      radial-gradient(900px 600px at 90% 20%, rgba(34,197,94,.25), transparent 55%),
+      var(--bg);
+    overflow-x:hidden;
+  }
+
+  .app{
+    display:grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  aside.sidebar{
+    position: sticky;
+    top:0;
+    height:100vh;
+    padding: 18px 14px;
+    border-right: 1px solid var(--stroke);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+    backdrop-filter: blur(14px);
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    margin-bottom: 14px;
+  }
+  .logo{
+    width: 38px; height: 38px;
+    display:grid; place-items:center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), #3B82F6);
+    font-weight: 800;
+  }
+  .brand h2{ margin:0; font-size: 14px; line-height: 1.1; letter-spacing: .3px; }
+  .brand small{ display:block; margin-top:2px; color: var(--muted); font-weight: 500; }
+
+  nav[aria-label="Menu utama"]{ margin-top: 8px; }
+  .menu{ display:flex; flex-direction:column; gap:6px; padding: 8px 4px; }
+  .menu-item{
+    display:flex; align-items:center; gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    cursor:pointer;
+    border: 1px solid transparent;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    user-select:none;
+  }
+  .menu-item:hover{ background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.10); transform: translateY(-1px); }
+  .menu-item.active{
+    background: linear-gradient(135deg, rgba(109,94,246,.24), rgba(59,130,246,.16));
+    border-color: rgba(109,94,246,.35);
+  }
+  .menu-icon{
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    display:grid; place-items:center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.08);
+    flex: 0 0 32px;
+  }
+  .menu-text{ font-weight: 600; font-size: 13.5px; letter-spacing: .2px; }
+
+  /* Content */
+  main.content{
+    padding: 18px;
+    min-width: 0;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .title{ display:flex; flex-direction:column; gap:2px; }
+  .title h1{ margin:0; font-size: 16px; letter-spacing:.2px; }
+  .title .sub{ color: var(--muted); font-size: 12.5px; }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap: wrap;
+    justify-content:flex-end;
+  }
+
+  .btn{
+    appearance:none;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor:pointer;
+    font-weight: 650;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+  .btn-danger{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.16); }
+
+  .pill{
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 12px;
+    font-weight: 650;
+    color: rgba(255,255,255,.92);
+  }
+
+  .page{ margin-top: 14px; display:grid; gap: 14px; }
+
+  .card{
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    overflow:hidden;
+  }
+  .card-head{
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+    display:flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .meta{ color: var(--muted); font-size: 12.5px; }
+
+  .chart-wrap{ padding: 10px 12px 16px; }
+  .canvas-box{
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(255,255,255,.04);
+  }
+
+  .table-wrap{ width:100%; overflow:auto; }
+  table{ width:100%; border-collapse: separate; border-spacing: 0; min-width: 720px; }
+  thead th{
+    position: sticky; top: 0; z-index: 1;
+    background: rgba(15, 23, 42, .85);
+    backdrop-filter: blur(10px);
+    color: rgba(255,255,255,.9);
+    text-align:left;
+    font-size: 12px;
+    letter-spacing:.35px;
+    text-transform: uppercase;
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  tbody td{
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    font-size: 13px;
+    color: rgba(255,255,255,.88);
+    vertical-align: top;
+  }
+
+  .alert{
+    margin: 12px 16px 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(245,158,11,.25);
+    background: rgba(245,158,11,.12);
+    color: rgba(255,255,255,.92);
+    font-weight: 650;
+  }
+
+  @media (max-width: 920px){
+    :root{ --sidebar-w: 88px; }
+    .brand h2, .brand small, .menu-text{ display:none; }
+    .brand{ justify-content:center; }
+  }
+  @media (max-width: 640px){
+    main.content{ padding: 14px; }
+  }
+</style>
+</head>
+
+<body onload="initPage()">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div>
+        <h2>Bengkel App</h2>
+        <small>Manajemen bengkel</small>
+      </div>
+    </div>
+
+    <nav aria-label="Menu utama">
+      <div id="menu" class="menu"></div>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <div class="title">
+        <h1>Laporan</h1>
+        <div class="sub">Khusus Admin & Owner.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="backToDashboard()">← Dashboard</button>
+        <span class="pill" id="roleInfo">Role: -</span>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <section class="page">
+      <!-- Grafik -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div style="font-weight:800">Grafik Pendapatan</div>
+            <div class="meta">Sumber endpoint: /laporan/pendapatan.</div>
+          </div>
+          <span class="pill" id="chartHint">7 hari terakhir</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="canvas-box">
+            <canvas id="grafik"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Penjualan -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div style="font-weight:800">Laporan Penjualan Harian</div>
+            <div class="meta">Tanggal, total penjualan, jumlah transaksi.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Total Penjualan</th><th>Jumlah Transaksi</th></tr>
+            </thead>
+            <tbody id="penjualan"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pembelian -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div style="font-weight:800">Laporan Pembelian Harian</div>
+            <div class="meta">Tanggal, total pembelian, jumlah pembelian.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Total Pembelian</th><th>Jumlah Pembelian</th></tr>
+            </thead>
+            <tbody id="pembelian"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Stok Minim -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div style="font-weight:800">Produk Stok Minim</div>
+            <div class="meta">Daftar produk yang perlu restok.</div>
+          </div>
+          <span class="pill" id="stokCount">0 item</span>
+        </div>
+
+        <div id="stokAlert"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nama Produk</th><th>Stok</th><th>Merek</th></tr>
+            </thead>
+            <tbody id="stok"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ===== Auth Guard ===== */
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+if (!token) window.location.href = "login.html";
+if (!(role === "Owner" || role === "Admin")) {
+  alert("Anda tidak memiliki akses ke halaman laporan!");
+  window.location.href = "dashboard.html";
+}
+
+/* ===== API ===== */
+const API = "http://localhost:5000/laporan";
+
+/* ===== Utils ===== */
+const rupiah = new Intl.NumberFormat("id-ID"); // [web:96]
+function fmtRp(n){ return "Rp " + rupiah.format(Number(n || 0)); }
+
+/* ===== Nav ===== */
+function backToDashboard(){
+  window.location.assign("dashboard.html"); // [web:40]
+}
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+function go(page){ window.location.href = page; }
+
+function iconFor(label){
+  const map = {
+    "Produk":"📦","Pelanggan":"👤","Kendaraan":"🚗","Karyawan":"🧑‍💼",
+    "Servis":"🛠️","Pembelian":"🧾","Transaksi":"💳","Laporan":"📊"
+  };
+  return map[label] || "•";
+}
+function loadSidebar(){
+  const menu = document.getElementById("menu");
+  const MENU = {
+    Admin: [
+      ["Produk","produk.html"],
+      ["Pelanggan","pelanggan.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Karyawan","karyawan.html"],
+      ["Servis","servis.html"],
+      ["Pembelian","pembelian.html"],
+      ["Transaksi","transaksi.html"],
+      ["Laporan","laporan.html"]
+    ],
+    Owner: [
+      ["Laporan","laporan.html"],
+      ["Transaksi","transaksi.html"],
+      ["Produk","produk.html"]
+    ],
+    Kasir: [
+      ["Produk","produk.html"],
+      ["Pelanggan","pelanggan.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Servis","servis.html"],
+      ["Pembelian","pembelian.html"],
+      ["Transaksi","transaksi.html"]
+    ],
+    Mekanik: [
+      ["Servis","servis.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Pelanggan","pelanggan.html"]
+    ]
+  };
+
+  const current = (location.pathname.split("/").pop() || "").toLowerCase();
+  menu.innerHTML = (MENU[role] || []).map(([label, href]) => {
+    const active = href.toLowerCase() === current ? "active" : "";
+    return `
+      <div class="menu-item ${active}" onclick="go('${href}')" role="link" tabindex="0"
+          onkeydown="if(event.key==='Enter'){go('${href}')}" aria-current="${active ? "page" : "false"}">
+        <div class="menu-icon">${iconFor(label)}</div>
+        <div class="menu-text">${label}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ===== Chart state ===== */
+let chartInstance = null;
+
+/* ===== Init ===== */
+async function initPage(){
+  loadSidebar();
+  document.getElementById("roleInfo").innerText = `Role: ${role || "-"}`;
+
+  await loadGrafik();
+  await loadPenjualan();
+  await loadPembelian();
+  await loadStok();
+}
+
+/* ===== Grafik Pendapatan ===== */
+async function loadGrafik(){
+  const res = await fetch(API + "/pendapatan", { headers: { "Authorization": "Bearer " + token } });
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : [];
+
+  const labels = rows.map(r => r.tanggal);
+  const values = rows.map(r => Number(r.pendapatan || 0));
+
+  const ctx = document.getElementById("grafik");
+  if (chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: "Pendapatan (Rp)",
+        data: values,
+        backgroundColor: "rgba(109,94,246,.75)",
+        borderColor: "rgba(109,94,246,1)",
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: (item) => `${item.dataset.label}: ${fmtRp(item.raw)}`
+          }
+        }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+/* ===== Penjualan ===== */
+async function loadPenjualan(){
+  const res = await fetch(API + "/penjualan", { headers: { "Authorization":"Bearer "+token } });
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : [];
+
+  let html = "";
+  rows.forEach(d => {
+    html += `
+      <tr>
+        <td>${d.tanggal}</td>
+        <td>${fmtRp(d.total_penjualan)}</td>
+        <td>${d.jumlah_transaksi}</td>
+      </tr>`;
+  });
+
+  document.getElementById("penjualan").innerHTML =
+    html || `<tr><td colspan="3" style="padding:16px;color:rgba(255,255,255,.65)">Tidak ada data.</td></tr>`;
+}
+
+/* ===== Pembelian ===== */
+async function loadPembelian(){
+  const res = await fetch(API + "/pembelian", { headers: { "Authorization":"Bearer "+token } });
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : [];
+
+  let html = "";
+  rows.forEach(d => {
+    html += `
+      <tr>
+        <td>${d.tanggal}</td>
+        <td>${fmtRp(d.total_pembelian)}</td>
+        <td>${d.jumlah_pembelian}</td>
+      </tr>`;
+  });
+
+  document.getElementById("pembelian").innerHTML =
+    html || `<tr><td colspan="3" style="padding:16px;color:rgba(255,255,255,.65)">Tidak ada data.</td></tr>`;
+}
+
+/* ===== Stok Minim ===== */
+async function loadStok(){
+  const res = await fetch(API + "/stok", { headers: { "Authorization":"Bearer "+token } });
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : [];
+
+  document.getElementById("stokCount").innerText = `${rows.length} item`;
+
+  if (rows.length > 0) {
+    document.getElementById("stokAlert").innerHTML =
+      `<div class="alert">Ada ${rows.length} produk stok minim. Segera restok.</div>`;
+  } else {
+    document.getElementById("stokAlert").innerHTML = "";
+  }
+
+  let html = "";
+  rows.forEach(p => {
+    html += `
+      <tr>
+        <td>${p.id_produk}</td>
+        <td>${p.nama_produk}</td>
+        <td>${p.stok}</td>
+        <td>${p.merek || "-"}</td>
+      </tr>`;
+  });
+
+  document.getElementById("stok").innerHTML =
+    html || `<tr><td colspan="4" style="padding:16px;color:rgba(255,255,255,.65)">Tidak ada stok minim.</td></tr>`;
+}
+</script>
+</body>
+</html>

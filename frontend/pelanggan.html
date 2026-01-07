@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pelanggan - Sistem Bengkel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0b1220;
+    --surface: rgba(255,255,255,.06);
+    --stroke: rgba(255,255,255,.10);
+    --text: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.68);
+
+    --brand: #6D5EF6;
+    --ok: #22C55E;
+    --danger: #EF4444;
+
+    --sidebar-w: 270px;
+    --radius: 16px;
+    --shadow: 0 12px 30px rgba(0,0,0,.35);
+  }
+
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; }
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 700px at 20% 10%, rgba(109,94,246,.35), transparent 60%),
+      radial-gradient(900px 600px at 90% 20%, rgba(34,197,94,.25), transparent 55%),
+      var(--bg);
+    overflow-x:hidden;
+  }
+
+  .app{
+    display:grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  aside.sidebar{
+    position: sticky;
+    top:0;
+    height:100vh;
+    padding: 18px 14px;
+    border-right: 1px solid var(--stroke);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+    backdrop-filter: blur(14px);
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    margin-bottom: 14px;
+  }
+  .logo{
+    width: 38px; height: 38px;
+    display:grid; place-items:center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), #3B82F6);
+    font-weight: 800;
+  }
+  .brand h2{ margin:0; font-size: 14px; line-height: 1.1; letter-spacing: .3px; }
+  .brand small{ display:block; margin-top:2px; color: var(--muted); font-weight: 500; }
+
+  nav[aria-label="Menu utama"]{ margin-top: 8px; }
+  .menu{ display:flex; flex-direction:column; gap:6px; padding: 8px 4px; }
+  .menu-item{
+    display:flex; align-items:center; gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    cursor:pointer;
+    border: 1px solid transparent;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    user-select:none;
+  }
+  .menu-item:hover{ background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.10); transform: translateY(-1px); }
+  .menu-item.active{
+    background: linear-gradient(135deg, rgba(109,94,246,.24), rgba(59,130,246,.16));
+    border-color: rgba(109,94,246,.35);
+  }
+  .menu-icon{
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    display:grid; place-items:center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.08);
+    flex: 0 0 32px;
+  }
+  .menu-text{ font-weight: 600; font-size: 13.5px; letter-spacing: .2px; }
+
+  /* Content */
+  main.content{
+    padding: 18px;
+    min-width: 0;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .title{ display:flex; flex-direction:column; gap:2px; }
+  .title h1{ margin:0; font-size: 16px; letter-spacing:.2px; }
+  .title .sub{ color: var(--muted); font-size: 12.5px; }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap: wrap;
+    justify-content:flex-end;
+  }
+
+  .pill{
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 12px;
+    font-weight: 650;
+    color: rgba(255,255,255,.92);
+  }
+
+  .btn{
+    appearance:none;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor:pointer;
+    font-weight: 650;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+  .btn-success{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.18); }
+  .btn-danger{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.16); }
+
+  .input{
+    display:flex; align-items:center; gap:8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.10);
+    min-width: 240px;
+  }
+  .input input{
+    width: 100%;
+    border:none;
+    outline:none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .input input::placeholder{ color: rgba(255,255,255,.55); }
+
+  .page{ margin-top: 14px; display:grid; gap: 14px; }
+  .card{
+    border-radius: var(--radius);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  .meta{ color: var(--muted); font-size: 12.5px; }
+
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+  }
+  table{
+    width:100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 980px;
+  }
+  thead th{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: rgba(15, 23, 42, .85);
+    backdrop-filter: blur(10px);
+    color: rgba(255,255,255,.9);
+    text-align:left;
+    font-size: 12px;
+    letter-spacing:.35px;
+    text-transform: uppercase;
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  tbody td{
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    font-size: 13px;
+    color: rgba(255,255,255,.88);
+    vertical-align: top;
+  }
+  tbody tr:hover td{ background: rgba(255,255,255,.04); }
+  .td-muted{ color: rgba(255,255,255,.65); }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+  }
+
+  .row-actions{ display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+  .btn-sm{ padding: 8px 10px; border-radius: 10px; font-size: 12.5px; }
+
+  /* Dialog */
+  dialog{
+    width: min(520px, calc(100% - 28px));
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 18px;
+    padding: 0;
+    background: rgba(15, 23, 42, .92);
+    color: var(--text);
+    box-shadow: 0 28px 70px rgba(0,0,0,.55);
+  }
+  dialog::backdrop{ background: rgba(0,0,0,.55); backdrop-filter: blur(2px); }
+  .dialog-head{
+    padding: 14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+  }
+  .dialog-head h3{ margin:0; font-size: 15px; }
+  .xbtn{
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+
+  form{ padding: 14px 16px 16px; }
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field{ display:flex; flex-direction:column; gap: 6px; }
+  label{ font-size: 12.5px; color: var(--muted); }
+  input{
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    outline:none;
+  }
+  input:focus{
+    border-color: rgba(109,94,246,.45);
+    box-shadow: 0 0 0 4px rgba(109,94,246,.15);
+  }
+  .dialog-actions{ margin-top: 12px; display:flex; gap: 10px; }
+  .dialog-actions .btn{ width: 100%; }
+
+  @media (max-width: 920px){
+    :root{ --sidebar-w: 88px; }
+    .brand h2, .brand small, .menu-text{ display:none; }
+    .brand{ justify-content:center; }
+  }
+  @media (max-width: 640px){
+    .actions{ width: 100%; justify-content: stretch; }
+    .input{ flex: 1; min-width: 0; }
+    .grid{ grid-template-columns: 1fr; }
+    main.content{ padding: 14px; }
+  }
+</style>
+</head>
+
+<body onload="initPage()">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div>
+        <h2>Bengkel App</h2>
+        <small>Manajemen bengkel</small>
+      </div>
+    </div>
+
+    <nav aria-label="Menu utama">
+      <div id="menu" class="menu"></div>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <div class="title">
+        <h1>Manajemen Pelanggan</h1>
+        <div class="sub">Kelola data pelanggan bengkel.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="backToDashboard()">← Dashboard</button>
+        <div class="input" title="Cari nama / kode / no HP / email">
+          <span style="opacity:.8">🔎</span>
+          <input id="q" placeholder="Cari pelanggan..." oninput="renderFiltered()" />
+        </div>
+        <span class="pill" id="countPill">0 item</span>
+        <button class="btn btn-success" id="btnAdd" onclick="openAddModal()">+ Tambah</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <section class="page">
+      <div class="card">
+        <div class="card-head">
+          <div class="meta">Daftar pelanggan.</div>
+          <div class="meta" id="roleInfo">Role: -</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:90px">ID</th>
+                <th style="width:160px">Kode</th>
+                <th style="width:230px">Nama</th>
+                <th style="width:170px">No HP</th>
+                <th>Alamat</th>
+                <th style="width:220px">Email</th>
+                <th style="width:170px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pelangganTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Dialog Modal -->
+<dialog id="modal" aria-modal="true">
+  <div class="dialog-head">
+    <h3 id="modalTitle">Tambah Pelanggan</h3>
+    <button class="xbtn" onclick="closeModal()" aria-label="Tutup">✕</button>
+  </div>
+
+  <form method="dialog" onsubmit="event.preventDefault(); savePelanggan();">
+    <input type="hidden" id="id_pelanggan" />
+
+    <div class="grid">
+      <div class="field">
+        <label for="kode_pelanggan">Kode Pelanggan</label>
+        <input id="kode_pelanggan" />
+      </div>
+
+      <div class="field">
+        <label for="no_hp">No HP</label>
+        <input id="no_hp" />
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="nama_pelanggan">Nama Pelanggan</label>
+        <input id="nama_pelanggan" required />
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="alamat">Alamat</label>
+        <input id="alamat" />
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1">
+        <label for="email">Email</label>
+        <input id="email" type="email" />
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-success" type="submit">Simpan</button>
+      <button class="btn" type="button" onclick="closeModal()">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ====== Config ====== */
+const API = "http://localhost:5000/pelanggan";
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+if (!token) window.location.href = "login.html";
+
+/* ====== Navigation ====== */
+function backToDashboard(){
+  // assign: user bisa kembali via tombol back browser [web:40]
+  window.location.assign("dashboard.html");
+}
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+function go(page){ window.location.href = page; }
+
+function iconFor(label){
+  const map = {
+    "Produk":"📦","Pelanggan":"👤","Kendaraan":"🚗","Karyawan":"🧑‍💼",
+    "Servis":"🛠️","Pembelian":"🧾","Transaksi":"💳","Laporan":"📊"
+  };
+  return map[label] || "•";
+}
+
+function loadSidebar(){
+  const menu = document.getElementById("menu");
+  const MENU = {
+    Admin: [
+      ["Produk","produk.html"],
+      ["Pelanggan","pelanggan.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Karyawan","karyawan.html"],
+      ["Servis","servis.html"],
+      ["Pembelian","pembelian.html"],
+      ["Transaksi","transaksi.html"],
+      ["Laporan","laporan.html"]
+    ],
+    Kasir: [
+      ["Produk","produk.html"],
+      ["Pelanggan","pelanggan.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Servis","servis.html"],
+      ["Pembelian","pembelian.html"],
+      ["Transaksi","transaksi.html"]
+    ],
+    Mekanik: [
+      ["Servis","servis.html"],
+      ["Kendaraan","kendaraan.html"],
+      ["Pelanggan","pelanggan.html"]
+    ],
+    Owner: [
+      ["Laporan","laporan.html"],
+      ["Transaksi","transaksi.html"],
+      ["Produk","produk.html"]
+    ]
+  };
+
+  const current = (location.pathname.split("/").pop() || "").toLowerCase();
+  menu.innerHTML = (MENU[role] || []).map(([label, href]) => {
+    const active = href.toLowerCase() === current ? "active" : "";
+    return `
+      <div class="menu-item ${active}" onclick="go('${href}')" role="link" tabindex="0"
+          onkeydown="if(event.key==='Enter'){go('${href}')}" aria-current="${active ? "page" : "false"}">
+        <div class="menu-icon">${iconFor(label)}</div>
+        <div class="menu-text">${label}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ====== Role rules ====== */
+function canWrite(){
+  return role === "Admin" || role === "Kasir";
+}
+
+/* ====== Data & render ====== */
+let PELANGGAN_CACHE = [];
+
+async function loadPelanggan(){
+  const res = await fetch(API + "/", {
+    headers: { "Authorization": "Bearer " + token }
+  });
+
+  const data = await res.json();
+  PELANGGAN_CACHE = Array.isArray(data) ? data : [];
+  document.getElementById("countPill").innerText = `${PELANGGAN_CACHE.length} item`;
+  renderFiltered();
+}
+
+function renderFiltered(){
+  const q = (document.getElementById("q").value || "").toLowerCase().trim();
+  const filtered = !q ? PELANGGAN_CACHE : PELANGGAN_CACHE.filter(p => {
+    const hay = `${p.id_pelanggan} ${p.kode_pelanggan||""} ${p.nama_pelanggan||""} ${p.no_hp||""} ${p.alamat||""} ${p.email||""}`.toLowerCase();
+    return hay.includes(q);
+  });
+  renderTable(filtered);
+}
+
+function renderTable(rows){
+  let html = "";
+  rows.forEach(p => {
+    html += `
+      <tr>
+        <td class="td-muted">${p.id_pelanggan}</td>
+        <td>${p.kode_pelanggan ? `<span class="badge"># ${p.kode_pelanggan}</span>` : `<span class="td-muted">-</span>`}</td>
+        <td>${p.nama_pelanggan || "-"}</td>
+        <td>${p.no_hp || "-"}</td>
+        <td>${p.alamat || "-"}</td>
+        <td>${p.email || "-"}</td>
+        <td>
+          ${
+            canWrite()
+            ? `<div class="row-actions">
+                 <button class="btn btn-sm" onclick='editPelanggan(${JSON.stringify(p)})'>Edit</button>
+                 <button class="btn btn-danger btn-sm" onclick='deletePelanggan(${p.id_pelanggan})'>Hapus</button>
+               </div>`
+            : `<span class="td-muted">-</span>`
+          }
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("pelangganTable").innerHTML = html || `
+    <tr><td colspan="7" class="td-muted" style="padding:16px;">Tidak ada data.</td></tr>
+  `;
+}
+
+/* ====== Modal ====== */
+function openAddModal(){
+  if (!canWrite()) return;
+
+  document.getElementById("modalTitle").innerText = "Tambah Pelanggan";
+  document.getElementById("id_pelanggan").value = "";
+  document.getElementById("kode_pelanggan").value = "";
+  document.getElementById("nama_pelanggan").value = "";
+  document.getElementById("no_hp").value = "";
+  document.getElementById("alamat").value = "";
+  document.getElementById("email").value = "";
+
+  const dlg = document.getElementById("modal");
+  dlg.showModal(); // [web:72]
+  setTimeout(() => document.getElementById("nama_pelanggan").focus(), 0);
+}
+
+function closeModal(){
+  const dlg = document.getElementById("modal");
+  if (dlg.open) dlg.close(); // [web:49]
+}
+
+function editPelanggan(p){
+  if (!canWrite()) return;
+
+  document.getElementById("modalTitle").innerText = "Edit Pelanggan";
+  document.getElementById("id_pelanggan").value = p.id_pelanggan;
+  document.getElementById("kode_pelanggan").value = p.kode_pelanggan || "";
+  document.getElementById("nama_pelanggan").value = p.nama_pelanggan || "";
+  document.getElementById("no_hp").value = p.no_hp || "";
+  document.getElementById("alamat").value = p.alamat || "";
+  document.getElementById("email").value = p.email || "";
+
+  const dlg = document.getElementById("modal");
+  dlg.showModal(); // [web:72]
+  setTimeout(() => document.getElementById("nama_pelanggan").focus(), 0);
+}
+
+/* ====== Save / Delete ====== */
+async function savePelanggan(){
+  if (!canWrite()) return;
+
+  const id = document.getElementById("id_pelanggan").value;
+
+  const body = {
+    kode_pelanggan: document.getElementById("kode_pelanggan").value,
+    nama_pelanggan: document.getElementById("nama_pelanggan").value,
+    no_hp: document.getElementById("no_hp").value,
+    alamat: document.getElementById("alamat").value,
+    email: document.getElementById("email").value
+  };
+
+  let method = "POST";
+  if (id) {
+    body.id_pelanggan = Number(id);
+    method = "PUT";
+  }
+
+  await fetch(API + "/", {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(body)
+  });
+
+  closeModal();
+  await loadPelanggan();
+}
+
+async function deletePelanggan(id){
+  if (!canWrite()) return;
+  if (!confirm("Yakin ingin menghapus pelanggan?")) return;
+
+  await fetch(API + "/", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({ id_pelanggan: id })
+  });
+
+  await loadPelanggan();
+}
+
+/* ====== Init ====== */
+function initPage(){
+  loadSidebar();
+
+  document.getElementById("roleInfo").innerText = `Role: ${role || "-"}`;
+  if (!canWrite()) document.getElementById("btnAdd").style.display = "none";
+
+  loadPelanggan();
+}
+</script>
+</body>
+</html>

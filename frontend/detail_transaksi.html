@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Detail Transaksi</title>
+<style>
+    body { font-family: Arial; background:#F4F7FF; margin:0; padding:20px; }
+    h2 { margin-bottom:10px; }
+
+    .box {
+        background:white; padding:15px; border-radius:8px;
+        box-shadow:0 2px 5px rgba(0,0,0,.1); margin-bottom:20px;
+    }
+
+    table { width:100%; border-collapse:collapse; background:white; margin-top:10px; }
+    th, td { border:1px solid #ccc; padding:10px; text-align:left; }
+    th { background:#1F2A44; color:white; }
+
+    button { padding:6px 12px; border:none; border-radius:5px; cursor:pointer; }
+    .btn-detail { background:#007BFF; color:white; }
+</style>
+</head>
+
+<body onload="init()">
+
+<h2>Detail Transaksi</h2>
+
+<div class="box">
+    <h3>Daftar Transaksi</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Kode</th>
+                <th>Pelanggan</th>
+                <th>Tanggal</th>
+                <th>Total Harga</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="trxTable"></tbody>
+    </table>
+</div>
+
+<div class="box">
+    <h3>Detail Item Transaksi</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Nama Produk</th>
+                <th>Harga Satuan</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody id="detailTable"></tbody>
+    </table>
+
+    <h3>Total: Rp <span id="totalDetail">0</span></h3>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+if (!token) window.location.href = "login.html";
+if (role === "Mekanik") {
+    alert("Anda tidak memiliki akses ke halaman ini!");
+    window.location.href = "dashboard.html";
+}
+
+const API_TRX = "http://localhost:5000/transaksi";
+const API_DETAIL = "http://localhost:5000/detailtransaksi";
+
+// ================= INIT =================
+async function init() {
+    loadTransaksi();
+}
+
+// ================= LIST TRANSAKSI =================
+async function loadTransaksi() {
+    const res = await fetch(API_TRX + "/", {
+        headers:{ "Authorization":"Bearer "+token }
+    });
+    const data = await res.json();
+
+    let html = "";
+    data.forEach(t => {
+        html += `
+            <tr>
+                <td>${t.id_transaksi}</td>
+                <td>${t.kode_transaksi}</td>
+                <td>${t.nama_pelanggan}</td>
+                <td>${t.tanggal_transaksi}</td>
+                <td>Rp ${t.total_harga.toLocaleString()}</td>
+                <td><button class="btn-detail" onclick="loadDetail(${t.id_transaksi})">Lihat</button></td>
+            </tr>`;
+    });
+
+    document.getElementById("trxTable").innerHTML = html;
+}
+
+// ================= DETAIL ITEM TRANSAKSI =================
+async function loadDetail(id) {
+    const res = await fetch(API_DETAIL + "/?id_transaksi=" + id, {
+        headers:{ "Authorization":"Bearer "+token }
+    });
+
+    const data = await res.json();
+    let html = "";
+    let total = 0;
+
+    data.forEach(d => {
+        const sub = d.jumlah * d.harga_satuan;
+        total += sub;
+        html += `
+            <tr>
+                <td>${d.nama_produk}</td>
+                <td>Rp ${d.harga_satuan.toLocaleString()}</td>
+                <td>${d.jumlah}</td>
+                <td>Rp ${sub.toLocaleString()}</td>
+            </tr>`;
+    });
+
+    document.getElementById("detailTable").innerHTML = html;
+    document.getElementById("totalDetail").innerText = total.toLocaleString();
+}
+</script>
+
+</body>
+</html>
